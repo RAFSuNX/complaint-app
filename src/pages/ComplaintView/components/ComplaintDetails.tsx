@@ -53,6 +53,7 @@ export function ComplaintDetails({ complaint, onStatusUpdated }: Props) {
         </div>
       </div>
 
+      {/* Rest of the component remains the same */}
       <div className="p-6 space-y-6">
         <div className="prose max-w-none">
           <h2 className="flex items-center text-lg font-semibold mb-2">

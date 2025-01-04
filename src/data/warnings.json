@@ -1,0 +1,16 @@
+{
+  "warnings": [
+    {
+      "id": "system-maintenance",
+      "type": "info",
+      "message": "Scheduled maintenance on Saturday, 10 PM - 2 AM",
+      "active": true
+    },
+    {
+      "id": "service-disruption",
+      "type": "warning",
+      "message": "Some services may be experiencing delays",
+      "active": false
+    }
+  ]
+}

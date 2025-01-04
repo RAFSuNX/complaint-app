@@ -1,4 +1,5 @@
 import { ComplaintStatus } from '../../../components/complaint/ComplaintStatus';
+import { StatusSelect } from '../../../components/complaint/StatusSelect';
 import { Link } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { Button } from '../../../components/ui/Button';
@@ -13,13 +14,11 @@ interface Props {
 }
 
 export function TableRow({ complaint, columns, onStatusChange }: Props) {
-  const handleStatusChange = async (e: React.ChangeEvent<HTMLSelectElement>) => {
+  const handleStatusChange = async (newStatus: Complaint['status']) => {
     try {
-      await onStatusChange(complaint.id, e.target.value as Complaint['status']);
+      await onStatusChange(complaint.id, newStatus);
     } catch (error) {
       toast.error('Failed to update status');
-      // Reset select to previous value
-      e.target.value = complaint.status;
     }
   };
 
@@ -31,16 +30,10 @@ export function TableRow({ complaint, columns, onStatusChange }: Props) {
             <ComplaintStatus status={complaint.status} />
           ) : column.key === 'actions' ? (
             <div className="flex items-center gap-2">
-              <select
+              <StatusSelect
                 value={complaint.status}
                 onChange={handleStatusChange}
-                className="rounded-md border-gray-300 shadow-sm focus:border-green-500 focus:ring-green-500 sm:text-sm"
-              >
-                <option value="pending">Pending</option>
-                <option value="in-progress">In Progress</option>
-                <option value="inquiry">Inquiry</option>
-                <option value="completed">Completed</option>
-              </select>
+              />
               <Link to={`/complaint/${complaint.trackingNumber}`}>
                 <Button variant="outline" size="sm">
                   <Eye className="w-4 h-4 mr-2" />

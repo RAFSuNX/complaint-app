@@ -1,16 +1,19 @@
 import { useState } from 'react';
 import { ComplaintTable } from './components/ComplaintTable';
 import { UserManagement } from './components/UserManagement';
+import { WarningManagement } from './components/WarningManagement';
 import { Button } from '../../components/ui/Button';
-import { Download, Users } from 'lucide-react';
+import { Download, Users, AlertTriangle } from 'lucide-react';
 import { exportToCSV } from '../../lib/utils/export';
 import { collection, getDocs } from 'firebase/firestore';
 import { db } from '../../lib/firebase';
 import type { Complaint } from '../../types';
 
+type Tab = 'complaints' | 'users' | 'warnings';
+
 export function AdminPanel() {
   const [exporting, setExporting] = useState(false);
-  const [activeTab, setActiveTab] = useState<'complaints' | 'users'>('complaints');
+  const [activeTab, setActiveTab] = useState<Tab>('complaints');
 
   const handleExport = async () => {
     setExporting(true);
@@ -67,14 +70,27 @@ export function AdminPanel() {
               <Users className="w-4 h-4 mr-2" />
               User Management
             </button>
+            <button
+              onClick={() => setActiveTab('warnings')}
+              className={`px-6 py-3 text-sm font-medium flex items-center ${
+                activeTab === 'warnings'
+                  ? 'border-b-2 border-green-500 text-green-600'
+                  : 'text-gray-500 hover:text-gray-700 hover:border-gray-300'
+              }`}
+            >
+              <AlertTriangle className="w-4 h-4 mr-2" />
+              Warnings
+            </button>
           </nav>
         </div>
 
         <div className="p-6">
           {activeTab === 'complaints' ? (
             <ComplaintTable />
-          ) : (
+          ) : activeTab === 'users' ? (
             <UserManagement />
+          ) : (
+            <WarningManagement />
           )}
         </div>
       </div>

@@ -59,7 +59,7 @@ export function ComplaintTable() {
     } catch (error) {
       console.error('Failed to update status:', error);
       toast.error('Failed to update status');
-      throw error; // Re-throw to handle in the UI
+      throw error;
     }
   };
 
@@ -69,31 +69,37 @@ export function ComplaintTable() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <SearchBar value={searchTerm} onChange={setSearchTerm} />
-        <FilterBar
-          status={statusFilter}
-          department={departmentFilter}
-          onStatusChange={setStatusFilter}
-          onDepartmentChange={setDepartmentFilter}
-          departments={departments}
-        />
+      <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4">
+        <div className="w-full sm:w-auto">
+          <SearchBar value={searchTerm} onChange={setSearchTerm} />
+        </div>
+        <div className="w-full sm:w-auto">
+          <FilterBar
+            status={statusFilter}
+            department={departmentFilter}
+            onStatusChange={setStatusFilter}
+            onDepartmentChange={setDepartmentFilter}
+            departments={departments}
+          />
+        </div>
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full divide-y divide-gray-200">
-          <TableHeader columns={columns} />
-          <tbody className="bg-white divide-y divide-gray-200">
-            {filteredComplaints.map((complaint) => (
-              <TableRow
-                key={complaint.id}
-                complaint={complaint}
-                columns={columns}
-                onStatusChange={handleStatusUpdate}
-              />
-            ))}
-          </tbody>
-        </table>
+      <div className="overflow-x-auto -mx-4 sm:mx-0">
+        <div className="inline-block min-w-full align-middle">
+          <table className="min-w-full divide-y divide-gray-200">
+            <TableHeader columns={columns} />
+            <tbody className="bg-white divide-y divide-gray-200">
+              {filteredComplaints.map((complaint) => (
+                <TableRow
+                  key={complaint.id}
+                  complaint={complaint}
+                  columns={columns}
+                  onStatusChange={handleStatusUpdate}
+                />
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
       {filteredComplaints.length === 0 && (
