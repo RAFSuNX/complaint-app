@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { InputField, TextAreaField } from '../../../components/ui/FormField';
 import { Button } from '../../../components/ui/Button';
+import { DepartmentSelect } from './DepartmentSelect';
 import { useComplaint } from '../../../lib/hooks/useComplaint';
 import { useAuth } from '../../../contexts/AuthContext';
 import type { Complaint } from '../../../types';
@@ -13,26 +14,33 @@ export function ComplaintForm() {
   const { submitComplaint, loading } = useComplaint();
   const [file, setFile] = useState<File>();
   const [isAnonymous, setIsAnonymous] = useState(!user);
+  const [department, setDepartment] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     const form = e.currentTarget;
     const formData = new FormData(form);
 
+    // Validate department
+    if (!department) {
+      setErrors(prev => ({ ...prev, department: 'Please select or specify a department' }));
+      return;
+    }
+
     try {
       const data: Partial<Complaint> = {
         title: formData.get('title') as string,
         description: formData.get('description') as string,
-        department: formData.get('department') as string,
+        department,
         location: formData.get('location') as string,
-        isAnonymous: isAnonymous,
+        isAnonymous,
       };
 
       const result = await submitComplaint(data as Omit<Complaint, 'id' | 'trackingNumber' | 'createdAt' | 'updatedAt' | 'status'>, file);
       
       toast.success('Complaint submitted successfully!');
       
-      // Show tracking number in toast
       const message = isAnonymous 
         ? `Important: Save your tracking number: ${result.trackingNumber}. You'll need this to check your complaint status.`
         : `Your tracking number is: ${result.trackingNumber}`;
@@ -41,7 +49,6 @@ export function ComplaintForm() {
         duration: isAnonymous ? 30000 : 5000,
       });
 
-      // Redirect based on user authentication status
       if (user && !isAnonymous) {
         navigate('/dashboard');
       } else {
@@ -71,14 +78,22 @@ export function ComplaintForm() {
         placeholder="Provide detailed information about your complaint"
         helperText="Include all relevant details that could help address your complaint"
       />
-      <InputField
-        id="department"
-        name="department"
-        label="Department"
-        required
-        placeholder="Which government department is this about?"
-        helperText="Select the department most relevant to your complaint"
-      />
+      <div className="space-y-1.5">
+        <label className="block text-sm font-medium text-gray-700">
+          Department
+        </label>
+        <DepartmentSelect
+          value={department}
+          onChange={(value) => {
+            setDepartment(value);
+            setErrors(prev => ({ ...prev, department: '' }));
+          }}
+          error={errors.department}
+        />
+        <p className="text-sm text-gray-500">
+          Select the department most relevant to your complaint
+        </p>
+      </div>
       <InputField
         id="location"
         name="location"
